@@ -127,26 +127,30 @@ BOOST_FIXTURE_TEST_CASE_TEMPLATE(test_tensor_dynamic,
         BOOST_REQUIRE_EQUAL_COLLECTIONS(std::begin(t), std::end(t), std::begin(c), std::end(c));
     }
 
-    // TODO: Enable after fixing the issue #116   
-    // BOOST_TEST_CONTEXT("[Dynamic Tensor Construction] construction using other layout"){
-    //     using other_layout = std::conditional_t<
-    //         std::is_same_v<ublas::layout::first_order, layout_type>,
-    //         ublas::layout::last_order,
-    //         ublas::layout::first_order
-    //     >;
+    BOOST_TEST_CONTEXT("[Dynamic Tensor Construction] construction using other layout"){
+        using other_layout = std::conditional_t<
+            std::is_same_v<ublas::layout::first_order, layout_type>,
+            ublas::layout::last_order,
+            ublas::layout::first_order
+        >;
+        using other_tensor = ublas::tensor_dynamic<value_type,other_layout>;
 
-    //     auto const e = fixture_type::t32.extents();
-    //     auto const o = ublas::tensor_dynamic<value_type,other_layout>(e, value_type(1));
-    //     BOOST_REQUIRE_EQUAL ( o.size(), 6ul);
-    //     BOOST_REQUIRE_EQUAL ( o.rank(), 2ul);
-    //     BOOST_REQUIRE       (!o.empty());
-        
-    //     auto const t = tensor_t(o);
-    //     BOOST_REQUIRE_EQUAL ( t.size(), 6ul);
-    //     BOOST_REQUIRE_EQUAL ( t.rank(), 2ul);
-    //     BOOST_REQUIRE       (!t.empty());
+        auto const e = fixture_type::t32.extents();
+        auto const o = other_tensor(e, typename other_tensor::container_type{1,2,3,4,5,6});
+        auto const t = tensor_t(o);
+        tensor_t const u = o;
+        BOOST_REQUIRE_EQUAL ( t.size(), o.size() );
+        BOOST_REQUIRE ( t.extents() == e );
+        BOOST_REQUIRE ( t.strides() == ublas::to_strides(e, layout_type{}) );
+        for (auto i = 0u; i < 3; ++i)
+            for (auto j = 0u; j < 2; ++j)
+            {
+                BOOST_CHECK_EQUAL ( t.at(i,j), o.at(i,j) );
+                BOOST_CHECK_EQUAL ( u.at(i,j), o.at(i,j) );
+            }
 
-    // }
+        BOOST_CHECK ( tensor_t(other_tensor{}).empty() );
+    }
 
     // FIXME: Enable this tests after the tensor expression is fixed
     // BOOST_TEST_CONTEXT("[Dynamic Tensor Construction] construction using tensor expression"){
@@ -436,26 +440,31 @@ BOOST_FIXTURE_TEST_CASE_TEMPLATE(test_tensor_static_rank,
         BOOST_REQUIRE_EQUAL_COLLECTIONS(std::begin(t), std::end(t), std::begin(c), std::end(c));
     }
 
-    // TODO: Enable after fixing the issue #116   
-    // BOOST_TEST_CONTEXT("[Static Rank Tensor Construction] construction using other layout"){
-    //     using other_layout = std::conditional_t<
-    //         std::is_same_v<ublas::layout::first_order, layout_type>,
-    //         ublas::layout::last_order,
-    //         ublas::layout::first_order
-    //     >;
+    BOOST_TEST_CONTEXT("[Static Rank Tensor Construction] construction using other layout"){
+        using tensor_t = ublas::tensor_static_rank<value_type,2ul,layout_type>;
+        using other_layout = std::conditional_t<
+            std::is_same_v<ublas::layout::first_order, layout_type>,
+            ublas::layout::last_order,
+            ublas::layout::first_order
+        >;
+        using other_tensor = ublas::tensor_static_rank<value_type,2ul,other_layout>;
 
-    //     auto const e = fixture_type::t32.extents();
-    //     auto const o = ublas::tensor_static_rank<value_type,other_layout>(e, value_type(1));
-    //     BOOST_REQUIRE_EQUAL ( o.size(), 6ul);
-    //     BOOST_REQUIRE_EQUAL ( o.rank(), 2ul);
-    //     BOOST_REQUIRE       (!o.empty());
-        
-    //     auto const t = tensor_t(o);
-    //     BOOST_REQUIRE_EQUAL ( t.size(), 6ul);
-    //     BOOST_REQUIRE_EQUAL ( t.rank(), 2ul);
-    //     BOOST_REQUIRE       (!t.empty());
+        auto const e = fixture_type::t32.extents();
+        auto const o = other_tensor(e, typename other_tensor::container_type{1,2,3,4,5,6});
+        auto const t = tensor_t(o);
+        tensor_t const u = o;
+        BOOST_REQUIRE_EQUAL ( t.size(), o.size() );
+        BOOST_REQUIRE ( t.extents() == e );
+        BOOST_REQUIRE ( t.strides() == ublas::to_strides(e, layout_type{}) );
+        for (auto i = 0u; i < 3; ++i)
+            for (auto j = 0u; j < 2; ++j)
+            {
+                BOOST_CHECK_EQUAL ( t.at(i,j), o.at(i,j) );
+                BOOST_CHECK_EQUAL ( u.at(i,j), o.at(i,j) );
+            }
 
-    // }
+        BOOST_CHECK ( tensor_t(other_tensor{}).empty() );
+    }
 
     // FIXME: Enable this tests after the tensor expression is fixed
     // BOOST_TEST_CONTEXT("[Static Rank Tensor Construction] construction using tensor expression"){
