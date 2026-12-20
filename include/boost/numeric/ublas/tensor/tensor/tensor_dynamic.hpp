@@ -153,13 +153,14 @@ public:
      *
      * @param other tensor_core with a different layout to be copied.
      */
-  template<typename OTE>
-  explicit inline tensor_core (const tensor_core<OTE> &other)
-    : tensor_expression_type<self_type>{}
-    , _extents  (ublas::begin(other.extents  ()), ublas::end (other.extents  ()))
-    , _strides  (ublas::begin(other.extents  ()), ublas::end (other.extents  ()))
-    , _container(  std::begin(other.container()),   std::end (other.container()))
+  template<typename OtherLayout>
+  // NOLINTNEXTLINE(hicpp-explicit-conversions)
+  inline tensor_core (const tensor_core<engine_tensor_dynamic<V, OtherLayout>> &other)
+    : tensor_core(other.extents())
   {
+    ublas::copy(this->rank(), this->extents().data(),
+                this->data(), this->strides().data(),
+                other.data(), other.strides().data());
   }
 
 
