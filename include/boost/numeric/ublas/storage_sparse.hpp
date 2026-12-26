@@ -14,6 +14,7 @@
 #define _BOOST_UBLAS_STORAGE_SPARSE_
 
 #include <map>
+#include <boost/core/no_exceptions_support.hpp>
 #include <boost/serialization/collection_size_type.hpp>
 #include <boost/serialization/nvp.hpp>
 #include <boost/serialization/array.hpp>
@@ -245,8 +246,14 @@ namespace boost { namespace numeric { namespace ublas {
             alloc_ (c.alloc_), capacity_ (c.size_), size_ (c.size_) {
             if (capacity_) {
                 data_ = alloc_.allocate (capacity_);
-                std::uninitialized_copy (data_, data_ + capacity_, c.data_);
-                // capacity != size_ requires uninitialized_fill (size_ to capacity_)
+                BOOST_TRY {
+                    std::uninitialized_copy (c.begin (), c.end (), data_);
+                }
+                BOOST_CATCH (...) {
+                    alloc_.deallocate (data_, capacity_);
+                    BOOST_RETHROW
+                }
+                BOOST_CATCH_END
             }
             else
                 data_ = 0;

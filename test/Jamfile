@@ -171,6 +171,7 @@ test-suite numeric/uBLAS
         : : :
             <toolset>msvc:<asynch-exceptions>on
       ]
+      [ run test_map_array.cpp ]
       [ run sparse_view_test.cpp /boost/test//included
         : : :
             <toolset>msvc:<asynch-exceptions>on
